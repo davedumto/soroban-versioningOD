@@ -2,6 +2,8 @@
  * URL utility functions
  */
 
+import { getActiveNetwork } from "./network";
+
 /**
  * Get the Stellar Explorer URL for an address or transaction
  * @param identifier - The address or transaction hash
@@ -12,8 +14,7 @@ export function getStellarExpertUrl(
   identifier: string,
   type: "account" | "transaction" = "account",
 ): string {
-  const horizonUrl = import.meta.env.PUBLIC_HORIZON_URL;
-  const network = horizonUrl.includes("testnet") ? "testnet" : "public";
+  const network = getActiveNetwork();
   const path = type === "transaction" ? "tx" : "account";
   return `https://stellar.expert/explorer/${network}/${path}/${identifier}`;
 }

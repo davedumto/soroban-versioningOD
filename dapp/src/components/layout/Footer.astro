@@ -1,7 +1,8 @@
 ---
+import { getActiveNetwork } from "../../utils/network";
+
 const year = new Date().getFullYear();
-const horizonUrl = import.meta.env.PUBLIC_HORIZON_URL;
-const network = horizonUrl.includes("testnet") ? "testnet" : "public";
+const network = getActiveNetwork();
 const contractId = import.meta.env.PUBLIC_TANSU_CONTRACT_ID;
 ---
 
