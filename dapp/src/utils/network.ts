@@ -64,3 +64,31 @@ export function getActiveNetwork(
 export function getNetworkLabel(network: StellarNetwork): string {
   return network === "testnet" ? "Testnet" : "Mainnet";
 }
+
+/**
+ * The other Stellar network — the one the current build is *not* talking to.
+ *
+ * The selector UI always offers a single alternative to the active deployment.
+ */
+export function getOtherNetwork(active: StellarNetwork): StellarNetwork {
+  return active === "testnet" ? "public" : "testnet";
+}
+
+/**
+ * URL of the sibling deployment for the *other* Stellar network, if the
+ * dApp owner has configured one at build time.
+ *
+ * Tansu currently ships as two separate builds. The selector renders the
+ * other network as a link to its deployment URL, configured via
+ * `PUBLIC_OTHER_NETWORK_URL`. Returns `null` when unset or invalid, in
+ * which case the selector falls back to a read-only badge.
+ */
+export function getOtherNetworkUrl(
+  envUrl: string | undefined = import.meta.env.PUBLIC_OTHER_NETWORK_URL,
+): string | null {
+  if (!envUrl) return null;
+  const trimmed = envUrl.trim();
+  if (!trimmed) return null;
+  if (!/^https?:\/\//i.test(trimmed)) return null;
+  return trimmed;
+}

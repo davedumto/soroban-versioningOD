@@ -2,6 +2,8 @@ import { describe, it, expect } from "vitest";
 import {
   getActiveNetwork,
   getNetworkLabel,
+  getOtherNetwork,
+  getOtherNetworkUrl,
   MAINNET_PASSPHRASE,
   TESTNET_PASSPHRASE,
 } from "./network";
@@ -50,5 +52,46 @@ describe("getNetworkLabel", () => {
   it("renders human-friendly labels", () => {
     expect(getNetworkLabel("testnet")).toBe("Testnet");
     expect(getNetworkLabel("public")).toBe("Mainnet");
+  });
+});
+
+describe("getOtherNetwork", () => {
+  it("returns mainnet when active is testnet", () => {
+    expect(getOtherNetwork("testnet")).toBe("public");
+  });
+
+  it("returns testnet when active is mainnet", () => {
+    expect(getOtherNetwork("public")).toBe("testnet");
+  });
+});
+
+describe("getOtherNetworkUrl", () => {
+  it("returns a configured HTTPS URL", () => {
+    expect(getOtherNetworkUrl("https://testnet.tansu.dev")).toBe(
+      "https://testnet.tansu.dev",
+    );
+  });
+
+  it("accepts plain HTTP for local development", () => {
+    expect(getOtherNetworkUrl("http://localhost:4321")).toBe(
+      "http://localhost:4321",
+    );
+  });
+
+  it("trims surrounding whitespace", () => {
+    expect(getOtherNetworkUrl("  https://tansu.dev  ")).toBe(
+      "https://tansu.dev",
+    );
+  });
+
+  it("returns null when unset", () => {
+    expect(getOtherNetworkUrl(undefined)).toBeNull();
+    expect(getOtherNetworkUrl("")).toBeNull();
+    expect(getOtherNetworkUrl("   ")).toBeNull();
+  });
+
+  it("rejects non-http(s) schemes to avoid javascript: links", () => {
+    expect(getOtherNetworkUrl("javascript:alert(1)")).toBeNull();
+    expect(getOtherNetworkUrl("file:///etc/passwd")).toBeNull();
   });
 });
